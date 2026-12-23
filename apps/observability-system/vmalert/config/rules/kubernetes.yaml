@@ -180,7 +180,7 @@ groups:
     rules:
       - alert: ExternalSecretSyncFailed
         expr: >-
-          increase(externalsecrets_sync_calls_total{status="error"}[15m]) > 0
+          externalsecret_status_condition{condition="Ready",status="False"} == 1
         for: 15m
         labels:
           severity: warning
