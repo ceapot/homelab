@@ -113,7 +113,7 @@ spec:
 
     persistence:
       enabled: true
-      storageClass: miroir-local
+      storageClass: miroir-replicated
       size: 1Gi
       accessModes:
         - ReadWriteOnce
