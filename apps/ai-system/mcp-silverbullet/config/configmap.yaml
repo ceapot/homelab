@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/configmap_v1.json
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: silverbullet-mcp-config
+  labels:
+    app.kubernetes.io/name: mcp-silverbullet
+    app.kubernetes.io/managed-by: flux
+data:
+  access-list: |
+    ceapot notes / rw
+    ceapot notes Library/Config -
+    ceapot notes CONFIG -
+    ceapot notes SETTINGS -
+    ceapot notes Library/ -

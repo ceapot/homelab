@@ -12,4 +12,5 @@ resources:
   - ./mcp-github
   - ./mcp-kubesearch
   - ./mcp-obsidian
+  - ./mcp-silverbullet
   - ./mcp-truenas

@@ -39,6 +39,18 @@ spec:
           path: /mcp
           protocol: StreamableHTTP
 
+      - name: silverbullet
+        static:
+          host: mcp-silverbullet.ai-system.svc.cluster.local
+          port: 4000
+          path: /mcp
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              secretRef:
+                name: silverbullet-mcp-client-secret
+                key: bearer
+
       - name: obsidian
         static:
           host: mcp-obsidian.ai-system.svc.cluster.local
