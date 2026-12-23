@@ -4,9 +4,9 @@ Flux CD GitOps repo. Merging to `main` is a production change.
 
 ## Vault
 
-The Obsidian vault is the source of truth. Read `brief` first. Everything else on demand.
+The SilverBullet vault is the source of truth. Read `brief` first. Everything else on demand.
 
-- Open a page by slug: `list_notes` (name filter) gives its path. Take the one ending in `/<slug>`, then `read_note`. Unsure of the slug → search `folder='wiki/homelab'`.
+- Open a page by slug: `silverbullet_list-notes` (`namePattern`) gives its path. Take the one ending in `/<slug>.md`, then `silverbullet_read-note` (`filename`). Unsure of the slug → `silverbullet_search-notes` (`query`).
 - Browsing → the hub `wiki/homelab/homelab` lists every page.
 - New or changed app → `deploy-new-app`, `flux-app-pattern`.
 - Stack overview → `homelab-architecture`.

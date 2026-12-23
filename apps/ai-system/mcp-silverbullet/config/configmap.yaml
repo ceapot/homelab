@@ -10,6 +10,7 @@ metadata:
 data:
   access-list: |
     ceapot notes / rw
+    ceapot notes raw/inbox/ rwd
     ceapot notes Library/Config -
     ceapot notes CONFIG -
     ceapot notes SETTINGS -

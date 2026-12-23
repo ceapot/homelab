@@ -21,7 +21,6 @@ spec:
     - name: agentgateway
     - name: mcp-github
     - name: mcp-kubesearch
-    - name: mcp-obsidian
     - name: mcp-silverbullet
     - name: mcp-truenas
     - name: bitwarden-sdk-server-config
