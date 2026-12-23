@@ -72,7 +72,8 @@ groups:
             Pod {{ $labels.namespace }}/{{ $labels.pod }} has been Pending for over 10 minutes
 
       - alert: KubernetesPodCrashLooping
-        expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+        # delta, not increase: MetricsQL increase() counts a new series' first sample as growth, so a reset TSDB fires on old restart counts.
+        expr: delta(kube_pod_container_status_restarts_total[15m]) > 3
         for: 5m
         labels:
           severity: warning
