@@ -21,7 +21,7 @@ Read `SCHEMA` and `ME` only when you write to the vault. Never edit wiki pages. 
 ## Verification
 
 ```sh
-nix shell nixpkgs#yamllint --command yamllint --strict -c .yamllint.yaml apps/ bootstrap/
+nix shell nixpkgs#yamllint --command yamllint --strict -c .yamllint.yaml apps/ bootstrap/ components/ talos/
 
 nix shell nixpkgs#docker --command docker run --rm \
   -v "$PWD:/github/workspace" -w /github/workspace \

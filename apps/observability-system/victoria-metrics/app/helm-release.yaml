@@ -28,7 +28,7 @@ spec:
       retentionPeriod: 14d
 
       persistentVolume:
-        storageClassName: miroir-local
+        storageClassName: miroir-replicated
         size: 20Gi
 
       resources:

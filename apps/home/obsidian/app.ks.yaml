@@ -31,6 +31,18 @@ spec:
       KOPIUR_CAPACITY: 10Gi
       KOPIUR_STORAGECLASS: miroir-replicated
       KOPIUR_SNAPSHOTCLASS: miroir-snap
+  patches:
+    - target:
+        kind: Restore
+      patch: |
+        - op: add
+          path: /spec/mover
+          value:
+            securityContext:
+              runAsUser: 5984
+              runAsGroup: 5984
+            podSecurityContext:
+              fsGroup: 5984
 
   dependsOn:
     - name: obsidian-config

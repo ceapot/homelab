@@ -70,6 +70,18 @@ spec:
               - "*.lock"
               - "*.db-shm"
 
+    - target:
+        kind: Restore
+      patch: |
+        - op: add
+          path: /spec/mover
+          value:
+            securityContext:
+              runAsUser: 10000
+              runAsGroup: 10000
+            podSecurityContext:
+              fsGroup: 10000
+
   dependsOn:
     - name: hermes-config
     - name: miroir-config

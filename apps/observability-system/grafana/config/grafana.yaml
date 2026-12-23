@@ -86,6 +86,6 @@ spec:
       resources:
         requests:
           storage: 5Gi
-      storageClassName: miroir-local
+      storageClassName: miroir-replicated
 
   disableDefaultSecurityContext: All

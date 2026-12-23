@@ -180,7 +180,7 @@ groups:
     rules:
       - alert: ExternalSecretSyncFailed
         expr: >-
-          increase(externalsecrets_sync_calls_total{status="error"}[15m]) > 0
+          externalsecret_status_condition{condition="Ready",status="False"} == 1
         for: 15m
         labels:
           severity: warning
@@ -221,6 +221,19 @@ groups:
           description: >-
             The talos-backup CronJob is failing or not running. Check: kubectl -n storage-system get cronjob,job,pods -l app.kubernetes.io/name=talos-backup
 
+      - alert: EtcdBackupNeverSucceeded
+        expr: >-
+          absent_over_time(kube_cronjob_status_last_successful_time{cronjob="talos-backup"}[36h])
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            The talos-backup CronJob has never recorded a successful run
+          description: >-
+            No success timestamp exists for the etcd backup CronJob in the last 36 hours.
+            The CronJob may be misconfigured or has never completed. Check: kubectl -n storage-system get cronjob,job,pods -l app.kubernetes.io/name=talos-backup
+
   - name: backups.kopiur
     rules:
       - alert: KopiurSnapdelPodLeaked
@@ -253,6 +266,19 @@ groups:
             CNPG cluster {{ $labels.exported_namespace }}/{{ $labels.cluster }} has no successful base backup in 36 hours
           description: >-
             The daily ScheduledBackup is failing or not running. Check: kubectl get backup,scheduledbackup -n {{ $labels.exported_namespace }}
+
+      - alert: CNPGBackupNeverCompleted
+        expr: >-
+          absent_over_time(cnpg_backup_stopped_timestamp_seconds{phase="completed"}[36h])
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            No CNPG backup has completed in the last 36 hours
+          description: >-
+            No completed CloudNativePG Backup exists in the last 36 hours, so no base backup
+            has ever succeeded. Check: kubectl get backup,scheduledbackup -A
 
       - alert: CNPGWALArchiveFailing
         # delta, not increase: MetricsQL increase() counts a new series' first sample as growth, so a restarted pod with a non-zero counter fired falsely.
