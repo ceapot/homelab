@@ -43,6 +43,9 @@ spec:
           - name: udev
             mountPath: /run/udev/data
             readOnly: true
+          - name: root
+            mountPath: /host/root
+            readOnly: true
     controller:
       type: daemonset
       hostNetwork: true
@@ -65,3 +68,6 @@ spec:
           - name: udev
             hostPath:
               path: /run/udev/data
+          - name: root
+            hostPath:
+              path: /
