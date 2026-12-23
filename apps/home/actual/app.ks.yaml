@@ -31,6 +31,18 @@ spec:
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_STORAGECLASS: miroir-replicated
       KOPIUR_SNAPSHOTCLASS: miroir-snap
+  patches:
+    - target:
+        kind: Restore
+      patch: |
+        - op: add
+          path: /spec/mover
+          value:
+            securityContext:
+              runAsUser: 1001
+              runAsGroup: 1001
+            podSecurityContext:
+              fsGroup: 1001
 
   dependsOn:
     - name: actual-config
