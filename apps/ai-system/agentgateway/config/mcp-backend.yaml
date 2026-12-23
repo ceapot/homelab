@@ -51,13 +51,6 @@ spec:
                 name: silverbullet-mcp-client-secret
                 key: bearer
 
-      - name: obsidian
-        static:
-          host: mcp-obsidian.ai-system.svc.cluster.local
-          port: 8787
-          path: /mcp
-          protocol: StreamableHTTP
-
       - name: truenas
         static:
           host: mcp-truenas.ai-system.svc.cluster.local
