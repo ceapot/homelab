@@ -40,6 +40,8 @@ spec:
               repository: ghcr.io/silverbulletmd/silverbullet
               tag: 3.0.1-slim
             env:
+              # Subfolder avoids lost+found making a fresh PVC look like a 2.x migration.
+              SB_FOLDER: /data/silverbullet
               SB_HOSTNAME: 0.0.0.0
               SB_PORT: &port 3000
             probes:
