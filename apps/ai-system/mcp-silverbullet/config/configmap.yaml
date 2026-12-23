@@ -15,3 +15,4 @@ data:
     ceapot notes CONFIG -
     ceapot notes SETTINGS -
     ceapot notes Library/ -
+    ceapot notes Working copies/ -

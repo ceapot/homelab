@@ -9,6 +9,5 @@ resources:
   - ./namespace.yaml
   - ./homarr
   - ./actual
-  - ./obsidian
   - ./atuin
   - ./silverbullet
