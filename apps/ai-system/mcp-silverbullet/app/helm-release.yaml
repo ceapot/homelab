@@ -1,0 +1,111 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mcp-silverbullet
+  labels:
+    app.kubernetes.io/name: mcp-silverbullet
+    app.kubernetes.io/part-of: agentgateway
+    app.kubernetes.io/managed-by: flux
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: mcp-silverbullet
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+
+    controllers:
+      mcp-silverbullet:
+        replicas: 1
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/finestream/silverbullet-mcp-server
+              tag: 0.12.0
+            env:
+              SB_URL: http://silverbullet.home.svc.cluster.local:3000
+              PORT: "4000"
+              MCP_CREDENTIALS_FILE: /run/secrets/credentials
+              MCP_CONFIG_DIR: /config
+              MCP_ACCESS_LIST_FILE: /config/access-list
+              MCP_ALLOWLIST_FILE: /etc/silverbullet-mcp/allowlist
+              MCP_SCAN_INTERVAL: 15m
+              MCP_SCAN_MODE: report
+              MCP_RATE_LIMIT: "120"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 4000
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 4000
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 4000
+                  failureThreshold: 30
+                  periodSeconds: 5
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+
+    service:
+      app:
+        ports:
+          http:
+            port: 4000
+
+    persistence:
+      credentials:
+        type: secret
+        name: silverbullet-mcp-credentials
+        globalMounts:
+          - path: /run/secrets
+            readOnly: true
+      config:
+        type: configMap
+        name: silverbullet-mcp-config
+        globalMounts:
+          - path: /config
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
