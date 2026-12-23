@@ -90,7 +90,13 @@ data:
       procfs_path    = "/host/proc"
       sysfs_path     = "/host/sys"
       udev_data_path = "/run/udev/data"
+      rootfs_path    = "/host/root"
       set_collectors = ["filesystem"]
+
+      filesystem {
+        mount_points_exclude = "^/(dev|proc|run/credentials/.+|sys|var/lib/docker/.+)($|/)"
+        fs_types_exclude     = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$"
+      }
     }
 
     discovery.relabel "node_exporter" {
@@ -98,6 +104,10 @@ data:
       rule {
         target_label = "job"
         replacement  = "integrations/node_exporter"
+      }
+      rule {
+        target_label = "instance"
+        replacement  = sys.env("K8S_NODE_NAME")
       }
     }
 
