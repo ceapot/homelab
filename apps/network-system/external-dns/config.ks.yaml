@@ -18,5 +18,5 @@ spec:
     namespace: flux-system
 
   dependsOn:
-    - name: bitwarden-sdk-server-config
-      namespace: security-system
+    - name: cert-manager-config
+      namespace: network-system
