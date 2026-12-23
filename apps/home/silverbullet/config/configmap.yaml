@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/configmap_v1.json
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: silverbullet-passwd
+  labels:
+    app.kubernetes.io/name: silverbullet
+    app.kubernetes.io/managed-by: flux
+data:
+  passwd: |
+    root:x:0:0:root:/root:/bin/sh
+    silverbullet:x:1000:1000:silverbullet:/data/silverbullet:/bin/sh
+  group: |
+    root:x:0:root
+    silverbullet:x:1000:

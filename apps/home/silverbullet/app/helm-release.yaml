@@ -95,3 +95,17 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
+      passwd:
+        type: configMap
+        name: silverbullet-passwd
+        globalMounts:
+          - path: /etc/passwd
+            subPath: passwd
+            readOnly: true
+      group:
+        type: configMap
+        name: silverbullet-passwd
+        globalMounts:
+          - path: /etc/group
+            subPath: group
+            readOnly: true
