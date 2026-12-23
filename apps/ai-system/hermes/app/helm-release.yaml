@@ -63,7 +63,7 @@ spec:
             image:
               repository: docker.io/library/busybox
               tag: 1.38.0
-            command: ["cp", "/config/config.yaml", "/opt/data/config.yaml"]
+            command: ["sh", "-c", "test -f /opt/data/config.yaml || cp /config/config.yaml /opt/data/config.yaml"]
             resources:
               requests:
                 cpu: 10m
