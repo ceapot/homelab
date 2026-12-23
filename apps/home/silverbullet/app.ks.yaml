@@ -1,0 +1,52 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: silverbullet
+  namespace: home
+spec:
+  interval: 10m
+  prune: true
+  wait: false
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: silverbullet
+      namespace: home
+  targetNamespace: home
+
+  path: ./apps/home/silverbullet/app
+  components:
+    - ../../../../components/kopiur
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: silverbullet
+      KOPIUR_PVC: silverbullet
+      KOPIUR_CAPACITY: 10Gi
+      KOPIUR_STORAGECLASS: miroir-replicated
+      KOPIUR_SNAPSHOTCLASS: miroir-snap
+  patches:
+    - target:
+        kind: Restore
+      patch: |
+        - op: add
+          path: /spec/mover
+          value:
+            securityContext:
+              runAsUser: 1000
+              runAsGroup: 1000
+            podSecurityContext:
+              fsGroup: 1000
+
+  dependsOn:
+    - name: silverbullet-config
+    - name: miroir-config
+      namespace: storage-system
+    - name: kopiur-config
+      namespace: storage-system
