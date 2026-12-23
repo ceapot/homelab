@@ -24,7 +24,7 @@ jobs:
 
       - run: |
           pip install yamllint --quiet
-          yamllint --strict -c .yamllint.yaml apps/ bootstrap/
+          yamllint --strict -c .yamllint.yaml apps/ bootstrap/ components/ talos/
 
   validate:
     name: Validate
