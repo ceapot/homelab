@@ -33,6 +33,17 @@ spec:
       KOPIUR_SNAPSHOTCLASS: miroir-snap
   patches:
     - target:
+        kind: SnapshotPolicy
+      patch: |
+        - op: add
+          path: /spec/mover
+          value:
+            securityContext:
+              runAsUser: 1000
+              runAsGroup: 1000
+            podSecurityContext:
+              fsGroup: 1000
+    - target:
         kind: Restore
       patch: |
         - op: add
