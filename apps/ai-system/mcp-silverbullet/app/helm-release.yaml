@@ -47,7 +47,7 @@ spec:
               MCP_CONFIG_DIR: /config
               MCP_ACCESS_LIST_FILE: /config/access-list
               MCP_ALLOWLIST_FILE: /etc/silverbullet-mcp/allowlist
-              MCP_SCAN_INTERVAL: 15m
+              MCP_SCAN_INTERVAL: 24h
               MCP_SCAN_MODE: report
               MCP_RATE_LIMIT: "120"
             probes:
