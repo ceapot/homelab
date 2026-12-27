@@ -17,3 +17,5 @@ kind: KubeletConfig
 config:
   shutdownGracePeriod: 120s
   shutdownGracePeriodCriticalPods: 60s
+  maxPods: 200
+  serializeImagePulls: false
