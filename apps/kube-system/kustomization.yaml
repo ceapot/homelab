@@ -11,6 +11,7 @@ resources:
   - ./descheduler
   - ./intel-device-plugins-operator
   - ./intel-gpu-device-plugin
+  - ./metrics-server
   - ./node-feature-discovery
   - ./reloader
   - ./snapshot-controller
