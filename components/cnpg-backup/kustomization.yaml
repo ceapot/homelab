@@ -6,5 +6,7 @@ resources:
   - external-secret.yaml
   - object-store.yaml
   - scheduled-backup.yaml
+  - seed.configmap.yaml
+  - seed.job.yaml
 patches:
   - path: cluster-plugin.yaml
