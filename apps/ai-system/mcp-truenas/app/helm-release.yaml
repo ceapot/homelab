@@ -41,7 +41,7 @@ spec:
             env:
               TRUENAS_MCP_TARGET: truenas.reli.cc:443
               TRUENAS_MCP_ALLOW_PLAINTEXT: "true"
-              TRUENAS_MCP_ENABLE_WRITES: "true"
+              TRUENAS_MCP_ENABLE_WRITES: "false"
             resources:
               requests:
                 cpu: 10m
