@@ -19,6 +19,7 @@ spec:
   path: ./apps/media/sabnzbd/app
   components:
     - ../../../../components/kopiur
+    - ../../../../components/nfs-scaler
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -38,3 +39,5 @@ spec:
       namespace: storage-system
     - name: miroir-config
       namespace: storage-system
+    - name: keda
+      namespace: kube-system

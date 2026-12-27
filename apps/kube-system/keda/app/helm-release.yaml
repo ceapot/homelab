@@ -1,0 +1,73 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: keda
+  labels:
+    app.kubernetes.io/name: keda
+    app.kubernetes.io/part-of: kube-system
+    app.kubernetes.io/managed-by: flux
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: keda
+
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    crds: CreateReplace
+    remediation:
+      retries: 3
+
+  values:
+    crds:
+      install: true
+    networkPolicy:
+      enabled: false
+
+    certificates:
+      certManager:
+        enabled: true
+
+    resources:
+      operator:
+        requests:
+          cpu: 20m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+      metricsServer:
+        requests:
+          cpu: 20m
+          memory: 96Mi
+        limits:
+          memory: 256Mi
+      webhooks:
+        requests:
+          cpu: 20m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
+
+    operator:
+      replicaCount: 1
+    metricsServer:
+      replicaCount: 1
+    webhooks:
+      replicaCount: 1
+
+    logging:
+      operator:
+        format: json
+        level: info
+      metricServer:
+        zapEncoder: json
+        zapLevel: info
+      webhooks:
+        format: json
+        level: info
