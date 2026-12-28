@@ -208,33 +208,6 @@ groups:
             Jellyfin will fall back to CPU transcoding, causing high CPU load.
             Check intel-gpu-plugin: kubectl -n kube-system get pods -l app=intel-gpu-plugin
 
-  - name: backups.etcd
-    rules:
-      - alert: EtcdBackupStale
-        expr: >-
-          time() - kube_cronjob_status_last_successful_time{cronjob="talos-backup"} > 129600
-        for: 30m
-        labels:
-          severity: warning
-        annotations:
-          summary: >-
-            No successful etcd snapshot upload in 36 hours
-          description: >-
-            The talos-backup CronJob is failing or not running. Check: kubectl -n storage-system get cronjob,job,pods -l app.kubernetes.io/name=talos-backup
-
-      - alert: EtcdBackupNeverSucceeded
-        expr: >-
-          absent_over_time(kube_cronjob_status_last_successful_time{cronjob="talos-backup"}[36h])
-        for: 30m
-        labels:
-          severity: warning
-        annotations:
-          summary: >-
-            The talos-backup CronJob has never recorded a successful run
-          description: >-
-            No success timestamp exists for the etcd backup CronJob in the last 36 hours.
-            The CronJob may be misconfigured or has never completed. Check: kubectl -n storage-system get cronjob,job,pods -l app.kubernetes.io/name=talos-backup
-
   - name: backups.kopiur
     rules:
       - alert: KopiurSnapdelPodLeaked

@@ -4,6 +4,5 @@ machine:
       enabled: true
       allowedRoles:
         - os:operator
-        - os:etcd:backup
       allowedKubernetesNamespaces:
         - storage-system
