@@ -10,13 +10,13 @@ metadata:
     app.kubernetes.io/managed-by: flux
 spec:
   folderRef: observability-system
-  configMapRef:
-    name: blackbox-exporter-dashboard
-    key: blackbox-exporter.json
+  grafanaCom:
+    id: 14928
+    revision: 6
   allowCrossNamespaceImport: true
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
   datasources:
-    - datasourceName: VictoriaMetrics
+    - datasourceName: prometheus
       inputName: DS_PROMETHEUS

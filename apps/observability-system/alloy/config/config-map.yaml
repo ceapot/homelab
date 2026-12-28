@@ -30,8 +30,8 @@ data:
 
 
     // ── KUBERNETES INFRASTRUCTURE ─────────────────────────────────────────────
-    // Node-level metrics: kubelet (volume stats), kube-state-metrics (object state),
-    // node-exporter (filesystem stats).
+    // Node-level metrics: kubelet (volume stats), cadvisor (container resources),
+    // kube-state-metrics (object state), kube-apiserver, coredns, node-exporter (OS stats).
 
     discovery.kubernetes "nodes" {
       role = "node"
@@ -70,6 +70,32 @@ data:
       forward_to = [prometheus.remote_write.victoria_metrics.receiver]
     }
 
+    // cAdvisor reuses the kubelet node targets for container and pod resource metrics.
+    prometheus.scrape "cadvisor" {
+      targets           = discovery.relabel.kubelet.output
+      job_name          = "cadvisor"
+      scheme            = "https"
+      scrape_interval   = "30s"
+      metrics_path      = "/metrics/cadvisor"
+      bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+      tls_config {
+        insecure_skip_verify = true
+      }
+      forward_to = [prometheus.relabel.cadvisor.receiver]
+    }
+
+    prometheus.relabel "cadvisor" {
+      rule {
+        target_label = "job"
+        replacement  = "kubelet"
+      }
+      rule {
+        target_label = "metrics_path"
+        replacement  = "/metrics/cadvisor"
+      }
+      forward_to = [prometheus.remote_write.victoria_metrics.receiver]
+    }
+
     discovery.kubernetes "kube_state_metrics" {
       role = "service"
       selectors {
@@ -85,13 +111,105 @@ data:
       forward_to      = [prometheus.remote_write.victoria_metrics.receiver]
     }
 
-    // Built-in node exporter — filesystem + memory, for the NodeDisk* and NodeMemory* alerts.
+    // Each Alloy pod scrapes its own node's apiserver; all nodes are control-plane.
+    discovery.relabel "kube_apiserver" {
+      targets = discovery.kubernetes.nodes.targets
+
+      rule {
+        source_labels = ["__meta_kubernetes_node_name"]
+        action        = "keep"
+        regex         = env("K8S_NODE_NAME")
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_node_labelpresent_node_role_kubernetes_io_control_plane"]
+        action        = "keep"
+        regex         = "true"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_node_address_InternalIP"]
+        target_label  = "__address__"
+        replacement   = "$1:6443"
+      }
+    }
+
+    prometheus.scrape "kube_apiserver" {
+      targets           = discovery.relabel.kube_apiserver.output
+      job_name          = "kube-apiserver"
+      scheme            = "https"
+      scrape_interval   = "30s"
+      bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+      tls_config {
+        insecure_skip_verify = true
+      }
+      forward_to = [prometheus.relabel.kube_apiserver.receiver]
+    }
+
+    prometheus.relabel "kube_apiserver" {
+      rule {
+        source_labels = ["__name__"]
+        action        = "keep"
+        regex         = "apiserver_request_total|apiserver_request_duration_seconds_(bucket|count|sum)|apiserver_requested_deprecated_apis|process_cpu_seconds_total|process_resident_memory_bytes"
+      }
+      forward_to = [prometheus.remote_write.victoria_metrics.receiver]
+    }
+
+    discovery.kubernetes "coredns" {
+      role = "pod"
+      namespaces {
+        names = ["kube-system"]
+      }
+      selectors {
+        role  = "pod"
+        label = "k8s-app=kube-dns"
+      }
+    }
+
+    discovery.relabel "coredns" {
+      targets = discovery.kubernetes.coredns.targets
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_phase"]
+        action        = "keep"
+        regex         = "Running"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_ip"]
+        target_label  = "__address__"
+        replacement   = "$1:9153"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+    }
+
+    prometheus.scrape "coredns" {
+      targets         = discovery.relabel.coredns.output
+      job_name        = "coredns"
+      scrape_interval = "30s"
+      forward_to      = [prometheus.remote_write.victoria_metrics.receiver]
+    }
+
+    // Built-in node exporter — collectors for the Kubernetes views dashboards and node alerts.
     prometheus.exporter.unix "node" {
       procfs_path    = "/host/proc"
       sysfs_path     = "/host/sys"
       udev_data_path = "/run/udev/data"
       rootfs_path    = "/host/root"
-      set_collectors = ["filesystem", "meminfo"]
+      set_collectors = [
+        "cpu", "stat", "diskstats", "filesystem",
+        "meminfo", "loadavg", "netdev", "netstat",
+        "filefd", "conntrack", "time", "timex", "uname",
+      ]
 
       filesystem {
         mount_points_exclude = "^/(dev|proc|run/credentials/.+|sys|var/lib/docker/.+)($|/)"

@@ -1,0 +1,114 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-views-global
+  labels:
+    app.kubernetes.io/name: kubernetes
+    app.kubernetes.io/managed-by: flux
+spec:
+  folderRef: kubernetes
+  url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-views-global.json
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  variables:
+    - name: datasource
+      value: prometheus
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-views-namespaces
+  labels:
+    app.kubernetes.io/name: kubernetes
+    app.kubernetes.io/managed-by: flux
+spec:
+  folderRef: kubernetes
+  url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-views-namespaces.json
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  variables:
+    - name: datasource
+      value: prometheus
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-views-nodes
+  labels:
+    app.kubernetes.io/name: kubernetes
+    app.kubernetes.io/managed-by: flux
+spec:
+  folderRef: kubernetes
+  url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-views-nodes.json
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  variables:
+    - name: datasource
+      value: prometheus
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-views-pods
+  labels:
+    app.kubernetes.io/name: kubernetes
+    app.kubernetes.io/managed-by: flux
+spec:
+  folderRef: kubernetes
+  url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-views-pods.json
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  variables:
+    - name: datasource
+      value: prometheus
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-system-api-server
+  labels:
+    app.kubernetes.io/name: kubernetes
+    app.kubernetes.io/managed-by: flux
+spec:
+  folderRef: kubernetes
+  url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-system-api-server.json
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  variables:
+    - name: datasource
+      value: prometheus
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-system-coredns
+  labels:
+    app.kubernetes.io/name: kubernetes
+    app.kubernetes.io/managed-by: flux
+spec:
+  folderRef: kubernetes
+  url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-system-coredns.json
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  variables:
+    - name: datasource
+      value: prometheus
