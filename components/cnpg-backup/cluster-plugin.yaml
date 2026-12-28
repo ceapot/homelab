@@ -3,6 +3,10 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: ${APP}-postgres
+  annotations:
+    # Recovery bootstraps from a backup whose WAL archive may be empty on a
+    # fresh/seeded store; allow restoring without an archived WAL segment.
+    cnpg.io/skipEmptyWalArchiveCheck: enabled
 spec:
   bootstrap:
     initdb:
