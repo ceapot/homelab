@@ -6,11 +6,3 @@ kind: Kustomization
 resources:
   - http-route.yaml
   - grafana-dashboard.yaml
-
-configMapGenerator:
-  - name: blackbox-exporter-dashboard
-    files:
-      - blackbox-exporter.json=dashboards/blackbox-exporter.json
-
-generatorOptions:
-  disableNameSuffixHash: true

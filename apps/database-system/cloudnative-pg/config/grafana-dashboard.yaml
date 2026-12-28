@@ -6,12 +6,12 @@ metadata:
   name: cnpg
 spec:
   folderRef: database-system
-  configMapRef:
-    name: cnpg-dashboard
-    key: cnpg.json
+  grafanaCom:
+    id: 20417
+    revision: 4
 
   datasources:
-    - datasourceName: VictoriaMetrics
+    - datasourceName: prometheus
       inputName: DS_PROMETHEUS
 
   allowCrossNamespaceImport: true

@@ -11,13 +11,11 @@ metadata:
     app.kubernetes.io/managed-by: flux
 spec:
   folderRef: flux-system
-  configMapRef:
-    name: flux-cluster-dashboard
-    key: cluster.json
+  url: https://raw.githubusercontent.com/fluxcd/flux2-monitoring-example/7ab65dc8b90f7a6751d88f18bbb4e1bee33bf334/monitoring/configs/dashboards/cluster.json
   allowCrossNamespaceImport: true
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
   datasources:
-    - datasourceName: VictoriaMetrics
+    - datasourceName: prometheus
       inputName: DS_PROMETHEUS
