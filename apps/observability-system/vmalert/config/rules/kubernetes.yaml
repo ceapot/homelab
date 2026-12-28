@@ -208,8 +208,63 @@ groups:
             Jellyfin will fall back to CPU transcoding, causing high CPU load.
             Check intel-gpu-plugin: kubectl -n kube-system get pods -l app=intel-gpu-plugin
 
+  - name: kubernetes.etcd
+    rules:
+      - alert: EtcdNoLeader
+        expr: etcd_server_has_leader == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Etcd member {{ $labels.node }} has no leader
+          description: >-
+            etcd on {{ $labels.node }} has seen no leader for over 5 minutes. The control plane may be
+            losing quorum or the member is partitioned. Check: talosctl -n <node-ip> etcd status
+
+      - alert: EtcdScrapeFailed
+        expr: up{job="etcd"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Etcd metrics on {{ $labels.node }} are not being scraped
+          description: >-
+            Alloy cannot scrape the etcd metrics listener on {{ $labels.node }}:2381. The node may be down,
+            or the Talos listen-metrics-urls listener is missing after an etcd restart/config change.
+            Check: talosctl -n <node-ip> netstat -t -l | grep 2381
+
+      - alert: EtcdDbSizeHigh
+        # Default etcd --quota-backend-bytes is 2GiB; hitting the quota puts etcd read-only.
+        # etcd_mvcc_db_total_size_in_bytes is the etcd 3.6+/3.7 metric name (etcd_debugging_* was pre-3.4).
+        expr: etcd_mvcc_db_total_size_in_bytes > 1.5 * 1024 * 1024 * 1024
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: Etcd database on {{ $labels.node }} is over 1.5 GiB
+          description: >-
+            Usage: {{ $value | humanizeBytes }}. The database is over 75% of the default 2 GiB quota.
+            Check the daily etcd-defrag CronJob and etcd status: talosctl -n <node-ip> etcd status
+
   - name: backups.kopiur
     rules:
+      - alert: KopiurVerificationStale
+        # quick verification: Sunday 04:30 America/Costa_Rica + up to 2h jitter; deep: monthly 1st 05:00 + 3h.
+        # Max normal gap is about 7d2h, so 8 days gives ~22h grace and catches one missed weekly run.
+        expr: >-
+          time() - max by (exported_namespace, name) (kopiur_snapshot_verified_timestamp_seconds)
+          > 8 * 24 * 3600
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            kopiur verification for policy {{ $labels.exported_namespace }}/{{ $labels.name }} is stale
+          description: >-
+            No successful verification has updated kopiur_snapshot_verified_timestamp_seconds in over 8 days.
+            The weekly quick verification runs Sunday 04:30 America/Costa_Rica (up to 2h jitter) and the deep
+            check on the 1st at 05:00. Inspect: kubectl -n {{ $labels.exported_namespace }} get snapshotpolicy {{ $labels.name }} -o yaml
+
       - alert: KopiurSnapdelPodLeaked
         # snapdel-* batch Jobs are TTL-less by design (kopiur ADR-0006): the dispatcher reaps them after every member drains,
         # and the orphan sweep reaps any missed Job (15m interval in the kopiur HelmRelease, 1h minimum age).
