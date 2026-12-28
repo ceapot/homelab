@@ -22,7 +22,8 @@ spec:
 
   resources:
     requests:
-      cpu: ${CNPG_CPU_REQUEST:-100m}
-      memory: ${CNPG_MEMORY_REQUEST:-256Mi}
+      cpu: ${CNPG_CPU_REQUEST:-200m}
+      memory: ${CNPG_MEMORY_REQUEST:-512Mi}
     limits:
-      memory: ${CNPG_MEMORY_LIMIT:-512Mi}
+      cpu: ${CNPG_CPU_REQUEST:-200m}
+      memory: ${CNPG_MEMORY_REQUEST:-512Mi}
