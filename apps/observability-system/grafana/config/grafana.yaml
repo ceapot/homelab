@@ -68,6 +68,13 @@ spec:
                 readOnlyRootFilesystem: true
                 capabilities:
                   drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 768Mi
+                limits:
+                  cpu: 200m
+                  memory: 768Mi
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001

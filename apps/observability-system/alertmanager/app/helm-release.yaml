@@ -106,10 +106,20 @@ spec:
 
     resources:
       requests:
-        cpu: 10m
-        memory: 32Mi
+        cpu: 50m
+        memory: 64Mi
       limits:
-        memory: 128Mi
+        cpu: 50m
+        memory: 64Mi
+
+    configmapReload:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 10m
+          memory: 32Mi
 
     persistence:
       enabled: true

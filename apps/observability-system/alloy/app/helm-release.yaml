@@ -28,9 +28,10 @@ spec:
         key: config.alloy
       resources:
         requests:
-          cpu: 20m
-          memory: 768Mi
+          cpu: 250m
+          memory: 1100Mi
         limits:
+          cpu: 250m
           memory: 1100Mi
       mounts:
         extra:
@@ -46,6 +47,14 @@ spec:
           - name: root
             mountPath: /host/root
             readOnly: true
+    configReloader:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          cpu: 10m
+          memory: 64Mi
     controller:
       type: daemonset
       hostNetwork: true
