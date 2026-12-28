@@ -1,0 +1,96 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-defrag
+  labels:
+    app.kubernetes.io/name: etcd-defrag
+    app.kubernetes.io/managed-by: flux
+spec:
+  schedule: "10 5 * * *"
+  timeZone: America/Costa_Rica
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 604800
+      template:
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            fsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - &status
+              name: node-01-status
+              # renovate: depName=ghcr.io/siderolabs/talosctl datasource=docker
+              image: ghcr.io/siderolabs/talosctl:v1.14.7
+              command: ["/talosctl"]
+              args:
+                - --talosconfig=/var/run/secrets/talos.dev/config
+                - --nodes=192.168.1.50
+                - etcd
+                - status
+              resources:
+                requests:
+                  cpu: 25m
+                  memory: 64Mi
+                limits:
+                  memory: 128Mi
+              securityContext: &container-security
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts: &mount
+                - name: talos
+                  mountPath: /var/run/secrets/talos.dev
+                  readOnly: true
+            - <<: *status
+              name: node-01-defrag
+              args:
+                - --talosconfig=/var/run/secrets/talos.dev/config
+                - --nodes=192.168.1.50
+                - etcd
+                - defrag
+            - <<: *status
+              name: node-02-status
+              args:
+                - --talosconfig=/var/run/secrets/talos.dev/config
+                - --nodes=192.168.1.51
+                - etcd
+                - status
+            - <<: *status
+              name: node-02-defrag
+              args:
+                - --talosconfig=/var/run/secrets/talos.dev/config
+                - --nodes=192.168.1.51
+                - etcd
+                - defrag
+            - <<: *status
+              name: node-03-status
+              args:
+                - --talosconfig=/var/run/secrets/talos.dev/config
+                - --nodes=192.168.1.52
+                - etcd
+                - status
+          containers:
+            - <<: *status
+              name: node-03-defrag
+              args:
+                - --talosconfig=/var/run/secrets/talos.dev/config
+                - --nodes=192.168.1.52
+                - etcd
+                - defrag
+          volumes:
+            - name: talos
+              secret:
+                secretName: etcd-defrag
