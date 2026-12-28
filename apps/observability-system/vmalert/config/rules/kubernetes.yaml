@@ -243,7 +243,7 @@ groups:
         annotations:
           summary: Etcd database on {{ $labels.node }} is over 1.5 GiB
           description: >-
-            Usage: {{ $value | humanizeBytes }}. The database is over 75% of the default 2 GiB quota.
+            The database is over 75% of the default 2 GiB quota.
             Check the daily etcd-defrag CronJob and etcd status: talosctl -n <node-ip> etcd status
 
   - name: backups.kopiur
