@@ -10,4 +10,3 @@ resources:
   - ./etcd-defrag
   - ./kopiur
   - ./miroir
-  - ./talos-backup
