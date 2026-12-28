@@ -155,6 +155,36 @@ data:
       forward_to = [prometheus.remote_write.victoria_metrics.receiver]
     }
 
+    // etcd metrics: Talos exposes them on http://0.0.0.0:2381 (talos/all/61-etcd.yaml).
+    // Each Alloy pod scrapes its own node.
+    discovery.relabel "etcd" {
+      targets = discovery.kubernetes.nodes.targets
+
+      rule {
+        source_labels = ["__meta_kubernetes_node_name"]
+        action        = "keep"
+        regex         = env("K8S_NODE_NAME")
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_node_address_InternalIP"]
+        target_label  = "__address__"
+        replacement   = "$1:2381"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_node_name"]
+        target_label  = "node"
+      }
+    }
+
+    prometheus.scrape "etcd" {
+      targets         = discovery.relabel.etcd.output
+      job_name        = "etcd"
+      scrape_interval = "30s"
+      forward_to      = [prometheus.remote_write.victoria_metrics.receiver]
+    }
+
     discovery.kubernetes "coredns" {
       role = "pod"
       namespaces {
