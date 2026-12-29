@@ -16,3 +16,5 @@ resources:
   - ./seerr
   - ./recyclarr
   - ./immich
+  - ./rmfakecloud
+  - ./aviary
