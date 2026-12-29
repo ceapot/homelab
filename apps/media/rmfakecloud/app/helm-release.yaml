@@ -47,12 +47,17 @@ spec:
             args:
               - setuser
               - -u
-              - ceapot
+              - $(RM_ADMIN_USERNAME)
               - -p
               - $(RM_ADMIN_PASSWORD)
               - -a
             env:
               DATADIR: /data
+              RM_ADMIN_USERNAME:
+                valueFrom:
+                  secretKeyRef:
+                    name: rmfakecloud-secret
+                    key: RM_ADMIN_USERNAME
               RM_ADMIN_PASSWORD:
                 valueFrom:
                   secretKeyRef:

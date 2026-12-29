@@ -48,7 +48,11 @@ spec:
               PDF_DIR: /data/pdfs
               PORT: &port 8000
               RMAPI_HOST: http://rmfakecloud.media.svc.cluster.local:3000
-              AUTH_USERNAME: admin
+              AUTH_USERNAME:
+                valueFrom:
+                  secretKeyRef:
+                    name: aviary-secret
+                    key: AUTH_USERNAME
               AUTH_PASSWORD:
                 valueFrom:
                   secretKeyRef:
