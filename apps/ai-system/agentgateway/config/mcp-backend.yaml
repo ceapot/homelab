@@ -20,6 +20,13 @@ spec:
           path: /mcp
           protocol: StreamableHTTP
 
+      - name: hindsight
+        static:
+          host: hindsight-api.ai-system.svc.cluster.local
+          port: 8888
+          path: /mcp/bank/
+          protocol: StreamableHTTP
+
       - name: github
         static:
           host: mcp-github.ai-system.svc.cluster.local
