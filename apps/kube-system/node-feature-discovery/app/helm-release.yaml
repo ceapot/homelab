@@ -42,5 +42,3 @@ spec:
           pci:
             deviceClassWhitelist: ["03"]
             deviceLabelFields: ["class", "vendor"]
-    prometheus:
-      enable: true
