@@ -34,10 +34,10 @@ spec:
       resources:
         requests:
           cpu: 700m
-          memory: 2Gi
+          memory: 4Gi
         limits:
           cpu: 700m
-          memory: 2Gi
+          memory: 4Gi
 
     controlPlane:
       resources:
