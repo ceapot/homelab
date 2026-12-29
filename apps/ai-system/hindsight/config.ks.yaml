@@ -30,7 +30,7 @@ spec:
       CNPG_ARCHIVE_SERVER_SUFFIX: "-7"
       CNPG_DATA_STORAGE_SIZE: 10Gi
       CNPG_WAL_STORAGE_SIZE: 2Gi
-      CNPG_MEMORY_REQUEST: 1Gi
+      CNPG_MEMORY_REQUEST: 512Mi
 
   dependsOn:
     - name: miroir-config
