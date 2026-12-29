@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: komga
+  namespace: media
+spec:
+  interval: 10m
+  prune: true
+  wait: false
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: komga
+      namespace: media
+  targetNamespace: media
+
+  path: ./apps/media/komga/app
+  components:
+    - ../../../../components/kopiur
+    - ../../../../components/nfs-scaler
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: komga
+      KOPIUR_PVC: komga
+      KOPIUR_CAPACITY: 5Gi
+      KOPIUR_STORAGECLASS: miroir-replicated
+      KOPIUR_SNAPSHOTCLASS: miroir-snap
+
+  dependsOn:
+    - name: komga-config
+    - name: kopiur-config
+      namespace: storage-system
+    - name: miroir-config
+      namespace: storage-system
+    - name: keda
+      namespace: kube-system
