@@ -1,0 +1,72 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hindsight
+  labels:
+    app.kubernetes.io/name: hindsight
+    app.kubernetes.io/managed-by: flux
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: hindsight
+
+  values:
+    # All keys in hindsight-secret are injected as env vars via envFrom.
+    existingSecret: hindsight-secret
+    # readOnlyRootFilesystem stays false: the API downloads models into /home/hindsight/.cache and the Next.js control plane needs writable runtime paths; the chart has no per-component switch.
+    serviceAccount:
+      create: false
+
+    podAnnotations:
+      reloader.stakater.com/auto: "true"
+
+    api:
+      automountServiceAccountToken: false
+      env:
+        HINDSIGHT_API_LLM_PROVIDER: opencode-go
+        HINDSIGHT_API_LLM_MODEL: deepseek-v4.1-flash
+        HINDSIGHT_API_LLM_MAX_CONCURRENT: "4"
+        HINDSIGHT_API_WORKER_ID: hindsight
+        HINDSIGHT_API_ENABLE_KB: "false"
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+        limits:
+          cpu: "1"
+          memory: 2Gi
+
+    controlPlane:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 256Mi
+        limits:
+          cpu: 250m
+          memory: 256Mi
+
+    postgresql:
+      enabled: false
+      external:
+        host: hindsight-postgres-rw
+        port: 5432
+        database: hindsight
+        username: hindsight
+        existingSecret: hindsight-postgres-app
+        existingSecretPasswordKey: password
+
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
+              - op: add
+                path: /spec/template/spec/enableServiceLinks
+                value: false
