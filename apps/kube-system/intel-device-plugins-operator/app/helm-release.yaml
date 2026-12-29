@@ -15,4 +15,11 @@ spec:
     name: intel-device-plugins-operator
     namespace: flux-system
 
-  values: {}
+  values:
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 120Mi

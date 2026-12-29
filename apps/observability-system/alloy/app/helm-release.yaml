@@ -29,10 +29,10 @@ spec:
       resources:
         requests:
           cpu: 100m
-          memory: 1100Mi
+          memory: 960Mi
         limits:
           cpu: 100m
-          memory: 1100Mi
+          memory: 960Mi
       mounts:
         extra:
           - name: proc

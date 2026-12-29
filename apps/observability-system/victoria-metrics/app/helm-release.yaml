@@ -33,11 +33,11 @@ spec:
 
       resources:
         requests:
-          cpu: 300m
-          memory: 768Mi
+          cpu: 200m
+          memory: 640Mi
         limits:
-          cpu: 300m
-          memory: 768Mi
+          cpu: 200m
+          memory: 640Mi
 
       podAnnotations:
         prometheus.io/scrape: "true"

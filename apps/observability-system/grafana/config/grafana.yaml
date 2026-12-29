@@ -70,11 +70,11 @@ spec:
                   drop: ["ALL"]
               resources:
                 requests:
-                  cpu: 50m
-                  memory: 768Mi
+                  cpu: 150m
+                  memory: 1Gi
                 limits:
-                  cpu: 50m
-                  memory: 768Mi
+                  cpu: 150m
+                  memory: 1Gi
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001
