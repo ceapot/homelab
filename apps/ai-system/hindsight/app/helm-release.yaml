@@ -26,7 +26,10 @@ spec:
     api:
       automountServiceAccountToken: false
       strategy:
-        type: Recreate
+        type: RollingUpdate
+        rollingUpdate:
+          maxSurge: 0
+          maxUnavailable: 1
       env:
         HINDSIGHT_API_LLM_PROVIDER: opencode-go
         HINDSIGHT_API_LLM_MODEL: deepseek-v4.1-flash
