@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: hindsight-config
+  namespace: ai-system
+spec:
+  interval: 10m
+  prune: true
+  wait: true
+  targetNamespace: ai-system
+
+  path: ./apps/ai-system/hindsight/config
+  components:
+    - ../../../../components/cnpg/
+    - ../../../../components/cnpg-backup/
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: hindsight
+      CNPG_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.6-system-bookworm
+      CNPG_DATA_STORAGE_CLASS: miroir-replicated
+      CNPG_WAL_STORAGE_CLASS: miroir-replicated
+      CNPG_RECOVERY_SERVER_SUFFIX: "-6"
+      CNPG_ARCHIVE_SERVER_SUFFIX: "-7"
+      CNPG_DATA_STORAGE_SIZE: 10Gi
+      CNPG_WAL_STORAGE_SIZE: 2Gi
+      CNPG_MEMORY_REQUEST: 1Gi
+
+  dependsOn:
+    - name: miroir-config
+      namespace: storage-system
+    - name: cloudnative-pg
+      namespace: database-system
+    - name: barman-cloud-plugin
+      namespace: database-system
+    - name: bitwarden-sdk-server-config
+      namespace: security-system

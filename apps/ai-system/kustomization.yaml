@@ -9,6 +9,7 @@ resources:
   - ./namespace.yaml
   - ./agentgateway
   - ./hermes
+  - ./hindsight
   - ./mcp-github
   - ./mcp-kubesearch
   - ./mcp-silverbullet
