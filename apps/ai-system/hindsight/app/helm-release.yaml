@@ -33,10 +33,10 @@ spec:
         HINDSIGHT_API_ENABLE_KB: "false"
       resources:
         requests:
-          cpu: 800m
+          cpu: 700m
           memory: 2Gi
         limits:
-          cpu: 800m
+          cpu: 700m
           memory: 2Gi
 
     controlPlane:
