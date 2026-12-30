@@ -28,10 +28,10 @@ spec:
         key: config.alloy
       resources:
         requests:
-          cpu: 100m
+          cpu: 150m
           memory: 960Mi
         limits:
-          cpu: 100m
+          cpu: 150m
           memory: 960Mi
       mounts:
         extra:
@@ -50,10 +50,10 @@ spec:
     configReloader:
       resources:
         requests:
-          cpu: 10m
+          cpu: 20m
           memory: 64Mi
         limits:
-          cpu: 10m
+          cpu: 20m
           memory: 64Mi
     controller:
       type: daemonset
