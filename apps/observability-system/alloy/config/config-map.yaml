@@ -111,7 +111,7 @@ data:
       forward_to      = [prometheus.remote_write.victoria_metrics.receiver]
     }
 
-    // Each Alloy pod scrapes its own node's apiserver; all nodes are control-plane.
+    // Each Alloy pod scrapes the apiserver on its own node when that node is a control-plane.
     discovery.relabel "kube_apiserver" {
       targets = discovery.kubernetes.nodes.targets
 
@@ -155,10 +155,16 @@ data:
       forward_to = [prometheus.remote_write.victoria_metrics.receiver]
     }
 
-    // etcd metrics: Talos exposes them on http://0.0.0.0:2381 (talos/all/61-etcd.yaml).
-    // Each Alloy pod scrapes its own node.
+    // etcd metrics: Talos exposes them on http://0.0.0.0:2381 (talos/control-plane/61-etcd.yaml).
+    // Only control-plane nodes run etcd; each Alloy pod scrapes its own node when it is one.
     discovery.relabel "etcd" {
       targets = discovery.kubernetes.nodes.targets
+
+      rule {
+        source_labels = ["__meta_kubernetes_node_labelpresent_node_role_kubernetes_io_control_plane"]
+        action        = "keep"
+        regex         = "true"
+      }
 
       rule {
         source_labels = ["__meta_kubernetes_node_name"]
