@@ -12,11 +12,6 @@ selector:
   match: glob("6c:1f:f7:1b:99:65", mac(link.hardware_addr))
 ---
 apiVersion: v1alpha1
-kind: Layer2VIPConfig
-name: 192.168.1.49
-link: ethSel0
----
-apiVersion: v1alpha1
 kind: LinkConfig
 name: ethSel0
 addresses:
