@@ -31,7 +31,7 @@ spec:
       CNPG_DATA_STORAGE_SIZE: 10Gi
       CNPG_WAL_STORAGE_SIZE: 2Gi
       CNPG_MEMORY_REQUEST: 512Mi
-      CNPG_CPU_REQUEST: 300m
+      CNPG_CPU_REQUEST: 500m
 
   dependsOn:
     - name: miroir-config
