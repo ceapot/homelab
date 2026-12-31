@@ -164,6 +164,14 @@ spec:
             config:
               - path: /config
                 readOnly: true
+      hooks:
+        type: configMap
+        name: hermes-hooks
+        advancedMounts:
+          hermes:
+            app:
+              - path: /opt/hermes-hooks
+                readOnly: true
       tmp:
         type: emptyDir
         advancedMounts:

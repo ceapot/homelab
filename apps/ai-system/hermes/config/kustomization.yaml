@@ -6,4 +6,5 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./configmap.yaml
+  - ./hooks-configmap.yaml
   - ./http-route.yaml

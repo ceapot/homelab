@@ -8,4 +8,5 @@ resources:
   - ./api-keys.yaml
   - ./route.yaml
   - ./mcp-backend.yaml
+  - ./mcp-tool-access.yaml
   - ./mcp-secrets.yaml
