@@ -20,6 +20,19 @@ data:
         url: http://agentgateway.ai-system.svc.cluster.local:3000/mcp
         headers:
           Authorization: "Bearer ${AGENTGATEWAY_API_KEY}"
+        tools:
+          exclude:
+            - flux_apply_kubernetes_manifest
+            - flux_delete_kubernetes_resource
+            - flux_patch_kubernetes_resource
+            - flux_install_flux_instance
+            - flux_suspend_flux_reconciliation
+            - github_merge_pull_request
+            - github_delete_file
+            - github_create_repository
+            - github_fork_repository
+            - github_actions_run_trigger
+            - truenas_call_method
 
     webapp:
       enabled: true
@@ -33,4 +46,32 @@ data:
     voice:
       voice_chat_mode: chained
 
-    _config_version: 58
+    hooks_auto_accept: true
+
+    hooks:
+      pre_tool_call:
+        - matcher: "^mcp__agentgateway__silverbullet_(create|edit|delete)[_-]note$"
+          command: python3 /opt/hermes-hooks/silverbullet-write-guard.py
+          timeout: 10
+          fail_closed: true
+
+    _config_version: 61
+    _default_plugins_installed:
+      - google
+      - hermes-mobile-app-connector
+      - qqbot
+      - weixin
+    telemetry:
+      shared_metrics:
+        enabled: false
+        send: false
+        offer_version: 2
+    onboarding:
+      seen:
+        busy_input_prompt: true
+    plugins:
+      enabled:
+        - disk-cleanup
+      disabled: []
+    memory:
+      provider: hindsight
