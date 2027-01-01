@@ -1,0 +1,63 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gatus
+  namespace: observability-system
+spec:
+  interval: 10m
+  prune: true
+  wait: false
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: gatus
+      namespace: observability-system
+  targetNamespace: observability-system
+
+  path: ./apps/observability-system/gatus/app
+  components:
+    - ../../../../components/kopiur
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: gatus
+      KOPIUR_PVC: gatus
+      KOPIUR_CAPACITY: 1Gi
+      KOPIUR_STORAGECLASS: miroir-replicated
+      KOPIUR_SNAPSHOTCLASS: miroir-snap
+  patches:
+    - target:
+        kind: SnapshotPolicy
+      patch: |
+        - op: add
+          path: /spec/mover
+          value:
+            securityContext:
+              runAsUser: 65532
+              runAsGroup: 65532
+            podSecurityContext:
+              fsGroup: 65532
+    - target:
+        kind: Restore
+      patch: |
+        - op: add
+          path: /spec/mover
+          value:
+            securityContext:
+              runAsUser: 65532
+              runAsGroup: 65532
+            podSecurityContext:
+              fsGroup: 65532
+
+  dependsOn:
+    - name: gatus-config
+    - name: miroir-config
+      namespace: storage-system
+    - name: kopiur-config
+      namespace: storage-system
