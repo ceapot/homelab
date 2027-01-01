@@ -15,9 +15,10 @@ data:
 
     BLOCK_MESSAGE = (
         "Wiki writes go through the ingest or the owner; "
-        "only raw/inbox is allowed for this session."
+        "only raw/inbox is allowed from an interactive session."
     )
     CREATE_PATH_RE = re.compile(r"^raw/inbox/[^/]+\.md$")
+    INGEST_TASK_PREFIX = "cron:2b5f77ed5e4e:"
     GUARDED_SUFFIXES = (
         "silverbullet_create_note",
         "silverbullet_edit_note",
@@ -43,6 +44,12 @@ data:
         tool_name = str(payload.get("tool_name") or "").replace("-", "_")
         suffix = next((s for s in GUARDED_SUFFIXES if tool_name.endswith(s)), None)
         if suffix is None:
+            emit({})
+            return
+
+        extra = payload.get("extra")
+        task_id = str(extra.get("task_id") or "") if isinstance(extra, dict) else ""
+        if task_id.startswith(INGEST_TASK_PREFIX):
             emit({})
             return
 
