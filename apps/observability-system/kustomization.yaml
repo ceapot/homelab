@@ -10,6 +10,7 @@ resources:
   - ./alloy
   - ./alertmanager
   - ./blackbox-exporter
+  - ./gatus
   - ./grafana
   - ./kube-state-metrics
   - ./victoria-metrics
