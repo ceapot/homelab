@@ -17,7 +17,7 @@ spec:
   values:
     fullnameOverride: flux-mcp
     transport: http
-    readonly: false
+    readonly: true
 
     networkPolicy:
       create: false
