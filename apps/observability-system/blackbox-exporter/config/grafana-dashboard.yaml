@@ -13,6 +13,7 @@ spec:
   grafanaCom:
     id: 14928
     revision: 6
+  contentCacheDuration: 1h
   allowCrossNamespaceImport: true
   instanceSelector:
     matchLabels:

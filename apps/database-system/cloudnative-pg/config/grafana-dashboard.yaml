@@ -10,6 +10,8 @@ spec:
     id: 20417
     revision: 4
 
+  contentCacheDuration: 1h
+
   datasources:
     - datasourceName: prometheus
       inputName: DS_PROMETHEUS
