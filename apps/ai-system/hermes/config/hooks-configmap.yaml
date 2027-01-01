@@ -1,0 +1,73 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hermes-hooks
+  labels:
+    app.kubernetes.io/name: hermes
+    app.kubernetes.io/managed-by: flux
+data:
+  silverbullet-write-guard.py: |
+    #!/usr/bin/env python3
+    import json
+    import re
+    import sys
+
+    BLOCK_MESSAGE = (
+        "Wiki writes go through the ingest or the owner; "
+        "only raw/inbox is allowed for this session."
+    )
+    CREATE_PATH_RE = re.compile(r"^raw/inbox/[^/]+\.md$")
+    GUARDED_SUFFIXES = (
+        "silverbullet_create_note",
+        "silverbullet_edit_note",
+        "silverbullet_delete_note",
+    )
+
+
+    def emit(payload):
+        print(json.dumps(payload))
+
+
+    def block():
+        emit({"action": "block", "message": BLOCK_MESSAGE})
+
+
+    def main():
+        raw = sys.stdin.read()
+        payload = json.loads(raw) if raw.strip() else {}
+        if not isinstance(payload, dict):
+            block()
+            return
+
+        tool_name = str(payload.get("tool_name") or "").replace("-", "_")
+        suffix = next((s for s in GUARDED_SUFFIXES if tool_name.endswith(s)), None)
+        if suffix is None:
+            emit({})
+            return
+
+        tool_input = payload.get("tool_input")
+        if not isinstance(tool_input, dict):
+            tool_input = {}
+        filename = tool_input.get("filename")
+
+        if not isinstance(filename, str) or not filename:
+            block()
+            return
+
+        if suffix == "silverbullet_create_note":
+            allowed = CREATE_PATH_RE.fullmatch(filename) is not None
+        else:
+            allowed = filename.startswith("raw/inbox/") and ".." not in filename.split("/")
+
+        if allowed:
+            emit({})
+        else:
+            block()
+
+
+    if __name__ == "__main__":
+        try:
+            main()
+        except Exception:
+            block()
