@@ -38,6 +38,19 @@ spec:
             image:
               repository: ghcr.io/perfectra1n/kubesearch-mcp
               tag: 1.3.0
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 3000
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 3000
             resources:
               requests:
                 cpu: 10m
